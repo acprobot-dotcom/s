@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLL UNEARTHED™ 2025-2026 Score Calculator</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #004b87;
+            margin-bottom: 10px;
+        }
+        .note {
+            text-align: center;
+            color: #555;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+        #score-display {
+            font-size: 3.5em;
+            font-weight: bold;
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #e6f0ff, #d0e8ff);
+            border-radius: 12px;
+            color: #004b87;
+            border: 3px solid #004b87;
+        }
+        .mission {
+            margin: 40px 0;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .mission h2 {
+            color: #004b87;
+            font-size: 1.7em;
+            margin: 0 0 15px;
+            padding-left: 14px;
+            border-left: 6px solid #006699;
+        }
+        .mission h3 {
+            color: #006699;
+            font-size: 1.25em;
+            margin: 15px 0 10px;
+        }
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        .square-btn {
+            width: 160px;
+            height: 90px;
+            border: 2px solid #ccc;
+            border-radius: 12px;
+            background: #f9f9f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.25s;
+            position: relative;
+        }
+        .square-btn input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .square-btn span {
+            pointer-events: none;
+            padding: 10px;
+            line-height: 1.3;
+        }
+        .square-btn:hover {
+            background: #e8f0ff;
+            border-color: #006699;
+        }
+        .square-btn:has(input:checked) {
+            background: #006699;
+            border-color: #004b87;
+            color: white;
+            box-shadow: 0 0 0 5px rgba(0,75,135,0.3);
+            transform: scale(1.04);
+        }
+        #controls {
+            text-align: center;
+            margin: 50px 0;
+        }
+        button {
+            font-size: 1.4em;
+            padding: 16px 40px;
+            margin: 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            color: white;
+        }
+        #saveScore { background: #006699; }
+        #saveScore:hover { background: #005080; }
+        #resetCalc { background: #c00; }
+        #resetCalc:hover { background: #a00; }
+        #clearSaved { background: #c00; margin: 40px auto; display: block; width: 300px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 14px;
+            text-align: left;
+        }
+        th { background: #004b87; color: white; }
+        tr.highlight { background: #e6ffe6; font-weight: bold; }
+        .tab {
+            display: flex;
+            background: #004b87;
+            margin-bottom: 30px;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+        }
+        .tab button {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 18px;
+            font-size: 1.3em;
+            cursor: pointer;
+        }
+        .tab button.active { background: #006699; }
+        .tabcontent { display: none; }
+        #runInputs {
+            text-align: center;
+            margin: 40px 0;
+            padding: 25px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        #runInputs input {
+            padding: 10px;
+            font-size: 1.1em;
+            width: 100px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        @media (max-width: 768px) {
+            .square-btn { width: 130px; height: 80px; font-size: 0.95em; }
+            .option-group { gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>FLL UNEARTHED™ 2025-2026</h1>
+    <p class="note">Select one option per row by clicking the square button</p>
+
+    <div id="score-display">Score: 0</div>
+
+    <div class="tab">
+        <button class="tablink active" onclick="openTab(event, 'Calculator')">Calculator</button>
+        <button class="tablink" onclick="openTab(event, 'SavedRuns')">Saved Runs</button>
+    </div>
+
+    <div id="Calculator" class="tabcontent" style="display:block;">
+
+        <!-- EI -->
+        <div class="mission">
+            <h2>EI: Equipment Inspection</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="ei" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="ei" value="20">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M01 -->
+        <div class="mission">
+            <h2>M01: Surface Brushing</h2>
+            <h3>Soil Deposits Cleared</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m01_soil" value="0" checked>
+                    <span>0</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m01_soil" value="10">
+                    <span>1</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m01_soil" value="20">
+                    <span>2</span>
+                </label>
+            </div>
+            <h3>Brush Position</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m01_brush" value="0" checked>
+                    <span>Touching</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m01_brush" value="10">
+                    <span>Not touching</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M02 -->
+        <div class="mission">
+            <h2>M02: Map Reveal</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m02_topsoil" value="0" checked>
+                    <span>0</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m02_topsoil" value="10">
+                    <span>1</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m02_topsoil" value="20">
+                    <span>2</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m02_topsoil" value="30">
+                    <span>3</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M03 -->
+        <div class="mission">
+            <h2>M03: Mineshaft Explorer</h2>
+            <h3>Your Minecart</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m03_minecart" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m03_minecart" value="30">
+                    <span>Yes</span>
+                </label>
+            </div>
+            <h3>Opposing Minecart Bonus</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m03_bonus" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m03_bonus" value="10">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M04 -->
+        <div class="mission">
+            <h2>M04: Careful Recovery</h2>
+            <h3>Precious Artifact</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m04_artifact" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m04_artifact" value="30">
+                    <span>Yes</span>
+                </label>
+            </div>
+            <h3>Both Supports</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m04_supports" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m04_supports" value="10">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M05 -->
+        <div class="mission">
+            <h2>M05: Who Lived Here?</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m05_floor" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m05_floor" value="30">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M06 -->
+        <div class="mission">
+            <h2>M06: Forge</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m06_ore" value="0" checked>
+                    <span>0</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m06_ore" value="10">
+                    <span>1</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m06_ore" value="20">
+                    <span>2</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m06_ore" value="30">
+                    <span>3</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M07 -->
+        <div class="mission">
+            <h2>M07: Heavy Lifting</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m07_millstone" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m07_millstone" value="30">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M08 – only 3 options -->
+        <div class="mission">
+            <h2>M08: Silo</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m08_pieces" value="0" checked>
+                    <span>0</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m08_pieces" value="10">
+                    <span>1</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m08_pieces" value="20">
+                    <span>2</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m08_pieces" value="30">
+                    <span>3</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M09 -->
+        <div class="mission">
+            <h2>M09: What’s on Sale?</h2>
+            <h3>Roof Raised</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m09_roof" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m09_roof" value="20">
+                    <span>Yes</span>
+                </label>
+            </div>
+            <h3>Market Wares Raised</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m09_wares" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m09_wares" value="10">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M10 -->
+        <div class="mission">
+            <h2>M10: Tip the Scales</h2>
+            <h3>Scale Tipped & Touching Mat</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m10_tipped" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m10_tipped" value="20">
+                    <span>Yes</span>
+                </label>
+            </div>
+            <h3>Scale Pan Removed</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m10_pan" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m10_pan" value="10">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M11 -->
+        <div class="mission">
+            <h2>M11: Angler Artifacts</h2>
+            <h3>Artifacts Raised</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m11_artifacts" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m11_artifacts" value="20">
+                    <span>Yes</span>
+                </label>
+            </div>
+            <h3>Crane Flag Bonus</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m11_bonus" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m11_bonus" value="10">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M12 -->
+        <div class="mission">
+            <h2>M12: Salvage Operation</h2>
+            <h3>Sand Cleared</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m12_sand" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m12_sand" value="20">
+                    <span>Yes</span>
+                </label>
+            </div>
+            <h3>Ship Raised</h3>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m12_ship" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m12_ship" value="10">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M13 -->
+        <div class="mission">
+            <h2>M13: Statue Rebuild</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m13_statue" value="0" checked>
+                    <span>No</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m13_statue" value="30">
+                    <span>Yes</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- M14 -->
+        <div class="mission">
+            <h2>M14: Forum</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m14_artifacts" value="0" checked>
+                    <span>0</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m14_artifacts" value="5">
+                    <span>1</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m14_artifacts" value="10">
+                    <span>2</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m14_artifacts" value="15">
+                    <span>3</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m14_artifacts" value="20">
+                    <span>4</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m14_artifacts" value="25">
+                    <span>5</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m14_artifacts" value="30">
+                    <span>6</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m14_artifacts" value="35">
+                    <span>7</span>
+                </label>
+            </div>
+            <div class="note-small">Eligible items: Brush, Topsoil, Precious Artifact, Opposing Minecart, Ore w/ Fossilized Artifact, Millstone, Scale Pan</div>
+        </div>
+
+        <!-- M15 -->
+        <div class="mission">
+            <h2>M15: Site Marking</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="m15_sites" value="0" checked>
+                    <span>0</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m15_sites" value="10">
+                    <span>1</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m15_sites" value="20">
+                    <span>2</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="m15_sites" value="30">
+                    <span>3</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Precision -->
+        <div class="mission">
+            <h2>Precision Tokens</h2>
+            <div class="option-group">
+                <label class="square-btn">
+                    <input type="radio" name="precision" value="0" checked>
+                    <span>0</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="precision" value="10">
+                    <span>1</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="precision" value="15">
+                    <span>2</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="precision" value="25">
+                    <span>3</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="precision" value="35">
+                    <span>4</span>
+                </label>
+                <label class="square-btn">
+                    <input type="radio" name="precision" value="50">
+                    <span>5+</span>
+                </label>
+            </div>
+        </div>
+
+        <div id="controls">
+            <button id="saveScore">Save Current Run</button>
+            <button id="resetCalc">Reset All</button>
+        </div>
+
+        <div id="runInputs">
+            <label>Run Label (optional): <input type="text" id="run_label" placeholder="e.g., Quals 4"></label><br><br>
+            <label>Time: 
+                <input type="number" id="run_minutes" min="0" placeholder="min" style="width:70px;"> :
+                <input type="number" id="run_seconds" min="0" max="59" placeholder="sec" style="width:70px;">
+            </label>
+        </div>
+    </div>
+
+    <div id="SavedRuns" class="tabcontent">
+        <h2>Saved Runs</h2>
+        <table id="savedTable">
+            <thead>
+                <tr>
+                    <th>Label</th>
+                    <th>Time Taken</th>
+                    <th>Score</th>
+                    <th>Saved At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <button id="clearSaved">Clear All Saved Runs</button>
+    </div>
+</div>
+
+<script>
+    const radioGroups = [
+        'ei',
+        'm01_soil', 'm01_brush',
+        'm02_topsoil',
+        'm03_minecart', 'm03_bonus',
+        'm04_artifact', 'm04_supports',
+        'm05_floor',
+        'm06_ore',
+        'm07_millstone',
+        'm08_pieces',
+        'm09_roof', 'm09_wares',
+        'm10_tipped', 'm10_pan',
+        'm11_artifacts', 'm11_bonus',
+        'm12_sand', 'm12_ship',
+        'm13_statue',
+        'm14_artifacts',
+        'm15_sites',
+        'precision'
+    ];
+
+    function computeScore() {
+        let total = 0;
+        radioGroups.forEach(name => {
+            const checked = document.querySelector(`input[name="${name}"]:checked`);
+            if (checked) total += Number(checked.value) || 0;
+        });
+        return total;
+    }
+
+    function updateScore() {
+        document.getElementById('score-display').innerText = `Score: ${computeScore()}`;
+    }
+
+    function getCurrentState() {
+        let state = {};
+        radioGroups.forEach(name => {
+            const checked = document.querySelector(`input[name="${name}"]:checked`);
+            state[name] = checked ? checked.value : '0';
+        });
+        return state;
+    }
+
+    function applyState(state) {
+        radioGroups.forEach(name => {
+            document.querySelectorAll(`input[name="${name}"]`).forEach(radio => {
+                radio.checked = (radio.value === (state[name] || '0'));
+            });
+        });
+        updateScore();
+    }
+
+    function displaySavedScores() {
+        let saved = JSON.parse(localStorage.getItem('fllSavedScores') || '[]');
+        saved.sort((a,b) => b.savedTimestamp - a.savedTimestamp);
+        const tbody = document.querySelector('#savedTable tbody');
+        tbody.innerHTML = saved.length === 0 
+            ? '<tr><td colspan="5" style="text-align:center;padding:30px;color:#777;">No saved runs yet.</td></tr>'
+            : '';
+        const maxScore = Math.max(...saved.map(s => s.score), 0);
+        saved.forEach((entry, idx) => {
+            const tr = document.createElement('tr');
+            if (entry.score === maxScore && maxScore > 0) tr.classList.add('highlight');
+            tr.innerHTML = `
+                <td>${entry.label || 'Unnamed'}</td>
+                <td>${entry.runTime}</td>
+                <td>${entry.score}</td>
+                <td>${entry.saved}</td>
+                <td>
+                    <button onclick="loadRun(${idx})" style="background:#006699;color:white;padding:8px 16px;border:none;border-radius:4px;cursor:pointer;">Load</button>
+                    <button onclick="deleteRun(${idx})" style="background:#c00;color:white;padding:8px 16px;border:none;border-radius:4px;cursor:pointer;">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function loadRun(idx) {
+        let saved = JSON.parse(localStorage.getItem('fllSavedScores') || '[]');
+        saved.sort((a,b) => b.savedTimestamp - a.savedTimestamp);
+        const entry = saved[idx];
+        if (entry && entry.state) {
+            applyState(entry.state);
+            openTab(null, 'Calculator');
+        }
+    }
+
+    function deleteRun(idx) {
+        if (!confirm('Delete this run?')) return;
+        let saved = JSON.parse(localStorage.getItem('fllSavedScores') || '[]');
+        saved.sort((a,b) => b.savedTimestamp - a.savedTimestamp);
+        saved.splice(idx, 1);
+        localStorage.setItem('fllSavedScores', JSON.stringify(saved));
+        displaySavedScores();
+    }
+
+    function openTab(evt, tabName) {
+        document.querySelectorAll('.tabcontent').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.tablink').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabName).style.display = 'block';
+        if (evt) evt.currentTarget.classList.add('active');
+    }
+
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', updateScore));
+
+    document.getElementById('saveScore').addEventListener('click', () => {
+        const score = computeScore();
+        const now = new Date();
+        const savedTime = now.toLocaleString();
+        const savedTimestamp = now.getTime();
+        const min = String(document.getElementById('run_minutes').value || '0').padStart(2, '0');
+        const sec = String(document.getElementById('run_seconds').value || '0').padStart(2, '0');
+        const runTime = (min === '00' && sec === '00') ? 'Not recorded' : `${min}:${sec}`;
+        const label = document.getElementById('run_label').value.trim() || 'Unnamed Run';
+        const state = getCurrentState();
+
+        let saved = JSON.parse(localStorage.getItem('fllSavedScores') || '[]');
+        saved.push({ label, runTime, score, saved: savedTime, savedTimestamp, state });
+        localStorage.setItem('fllSavedScores', JSON.stringify(saved));
+
+        document.getElementById('run_label').value = '';
+        document.getElementById('run_minutes').value = '';
+        document.getElementById('run_seconds').value = '';
+
+        displaySavedScores();
+    });
+
+    document.getElementById('resetCalc').addEventListener('click', () => {
+        if (confirm('Reset everything to default?')) {
+            document.querySelectorAll('input[type="radio"][value="0"]').forEach(r => r.checked = true);
+            document.getElementById('run_label').value = '';
+            document.getElementById('run_minutes').value = '';
+            document.getElementById('run_seconds').value = '';
+            updateScore();
+        }
+    });
+
+    document.getElementById('clearSaved').addEventListener('click', () => {
+        if (confirm('Clear ALL saved runs permanently?')) {
+            localStorage.removeItem('fllSavedScores');
+            displaySavedScores();
+        }
+    });
+
+    window.addEventListener('load', () => {
+        updateScore();
+        displaySavedScores();
+    });
+</script>
+</body>
+</html>
